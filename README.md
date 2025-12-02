@@ -139,10 +139,8 @@ MIT License - feel free to use this project as inspiration for your own portfoli
 
 ## 👤 Author
 
-**Your Name**
-- Portfolio: [yourportfolio.com](https://yourportfolio.com)
-- LinkedIn: [linkedin.com/in/yourprofile](https://linkedin.com/in/yourprofile)
-- GitHub: [@yourusername](https://github.com/yourusername)
+**Vivek Y**
+- GitHub: [@yourusername](https://github.com/ViveK9740)
 
 ---
 
