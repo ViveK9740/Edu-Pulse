@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - EDU-PULSE</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+    <!-- Dashboard Navigation -->
+    <nav class="dashboard-nav">
+        <div class="container">
+            <div class="nav-brand">
+                <h1>🎓 EDU-PULSE</h1>
+            </div>
+            <div class="nav-user">
+                <span id="userName">Student</span>
+                <button class="btn-secondary btn-small" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <nav class="sidebar-nav">
+                <a href="#" class="sidebar-link active" data-section="browse">
+                    <span class="icon">📚</span> Browse Courses
+                </a>
+                <a href="#" class="sidebar-link" data-section="enrolled">
+                    <span class="icon">📖</span> My Courses
+                </a>
+                <a href="#" class="sidebar-link" data-section="progress">
+                    <span class="icon">📊</span> Progress
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Browse Courses Section -->
+            <section id="browse" class="dashboard-section active">
+                <div class="section-header">
+                    <h2>Browse Courses</h2>
+                    <div class="search-bar">
+                        <input type="text" id="courseSearch" placeholder="Search courses...">
+                        <button class="btn-primary">Search</button>
+                    </div>
+                </div>
+
+                <div class="filter-bar">
+                    <select id="categoryFilter">
+                        <option value="">All Categories</option>
+                        <option value="programming">Programming</option>
+                        <option value="design">Design</option>
+                        <option value="business">Business</option>
+                        <option value="marketing">Marketing</option>
+                    </select>
+                </div>
+
+                <div id="coursesGrid" class="courses-grid">
+                    <!-- Courses will be loaded here -->
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>Loading courses...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- My Courses Section -->
+            <section id="enrolled" class="dashboard-section">
+                <div class="section-header">
+                    <h2>My Enrolled Courses</h2>
+                </div>
+
+                <div id="enrolledCoursesGrid" class="courses-grid">
+                    <!-- Enrolled courses will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Progress Section -->
+            <section id="progress" class="dashboard-section">
+                <div class="section-header">
+                    <h2>My Progress</h2>
+                </div>
+
+                <div class="progress-overview">
+                    <div class="stat-card">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-info">
+                            <h3 id="enrolledCount">0</h3>
+                            <p>Courses Enrolled</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <h3 id="completedCount">0</h3>
+                            <p>Courses Completed</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <h3 id="avgScore">0%</h3>
+                            <p>Avg. Progress</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="progress-details">
+                    <h3>Recent Activity</h3>
+                    <div id="recentActivity" class="activity-list">
+                        <!-- Activity items will be loaded here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Course Detail Modal -->
+    <div id="courseModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <div id="courseDetail">
+                <!-- Course details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Modal -->
+    <div id="quizModal" class="modal">
+        <div class="modal-content quiz-modal-content">
+            <div id="quizDetail">
+                <!-- Quiz will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script src="../js/courses.js"></script>
+    <script src="../js/quiz.js"></script>
+    <script src="../js/student.js"></script>
+</body>
+</html>

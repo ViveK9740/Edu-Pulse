@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Course Content</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        .section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #4f46e5;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f3f4f6;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        input {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 300px;
+        }
+        .course-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .material-item {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #6366f1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Course Content & Enrollment Test</h1>
+    
+    <div class="section">
+        <h2>Step 1: Login as Student</h2>
+        <input type="email" id="email" placeholder="Email" value="student@test.com">
+        <input type="password" id="password" placeholder="Password" value="student123">
+        <button onclick="login()">Login</button>
+        <div class="result" id="loginResult"></div>
+    </div>
+
+    <div class="section">
+        <h2>Step 2: View Available Courses</h2>
+        <button onclick="getCourses()">Get All Courses</button>
+        <div class="result" id="coursesResult"></div>
+    </div>
+
+    <div class="section">
+        <h2>Step 3: Enroll in a Course</h2>
+        <input type="text" id="courseId" placeholder="Course ID from above">
+        <button onclick="enrollCourse()">Enroll</button>
+        <div class="result" id="enrollResult"></div>
+    </div>
+
+    <div class="section">
+        <h2>Step 4: View Course Details with Materials</h2>
+        <input type="text" id="detailCourseId" placeholder="Course ID">
+        <button onclick="getCourseDetail()">Get Course Details</button>
+        <div class="result" id="detailResult"></div>
+    </div>
+
+    <div class="section">
+        <h2>Step 5: View My Enrollments</h2>
+        <button onclick="getMyEnrollments()">Get My Enrollments</button>
+        <div class="result" id="enrollmentsResult"></div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000';
+        let token = null;
+        let userId = null;
+
+        async function login() {
+            const resultDiv = document.getElementById('loginResult');
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Logging in...';
+
+            try {
+                const formData = new FormData();
+                formData.append('username', document.getElementById('email').value);
+                formData.append('password', document.getElementById('password').value);
+
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    token = data.access_token;
+                    userId = data.user._id;
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = '✅ LOGIN SUCCESS\nToken: ' + token.substring(0, 50) + '...\nUser ID: ' + userId;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = '❌ ERROR: ' + JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '❌ ERROR: ' + error.message;
+            }
+        }
+
+        async function getCourses() {
+            const resultDiv = document.getElementById('coursesResult');
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Loading courses...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/courses`);
+                const courses = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    let html = `✅ Found ${courses.length} courses:\n\n`;
+                    courses.forEach(course => {
+                        html += `📚 ${course.title}\n`;
+                        html += `   ID: ${course._id}\n`;
+                        html += `   Materials: ${course.materials?.length || 0}\n`;
+                        html += `   Level: ${course.level}\n\n`;
+                    });
+                    resultDiv.textContent = html;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = '❌ ERROR: ' + JSON.stringify(courses, null, 2);
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '❌ ERROR: ' + error.message;
+            }
+        }
+
+        async function enrollCourse() {
+            if (!token) {
+                alert('Please login first!');
+                return;
+            }
+
+            const resultDiv = document.getElementById('enrollResult');
+            const courseId = document.getElementById('courseId').value;
+            
+            if (!courseId) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '❌ Please enter a course ID';
+                return;
+            }
+
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Enrolling...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/enrollments`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ course_id: courseId })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = '✅ ENROLLED SUCCESSFULLY!\n' + JSON.stringify(data, null, 2);
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = '❌ ERROR: ' + JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '❌ ERROR: ' + error.message;
+            }
+        }
+
+        async function getCourseDetail() {
+            const resultDiv = document.getElementById('detailResult');
+            const courseId = document.getElementById('detailCourseId').value;
+            
+            if (!courseId) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '❌ Please enter a course ID';
+                return;
+            }
+
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Loading course details...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/courses/${courseId}`);
+                const course = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    let html = `✅ COURSE DETAILS\n\n`;
+                    html += `📚 ${course.title}\n`;
+                    html += `📝 ${course.description}\n\n`;
+                    html += `📖 MATERIALS (${course.materials?.length || 0}):\n\n`;
+                    
+                    if (course.materials && course.materials.length > 0) {
+                        course.materials.forEach((material, index) => {
+                            html += `${index + 1}. ${material.title}\n`;
+                            html += `   Type: ${material.type}\n`;
+                            html += `   Description: ${material.description}\n`;
+                            html += `   Content:\n${material.content}\n\n`;
+                        });
+                    } else {
+                        html += '   No materials available\n';
+                    }
+                    
+                    resultDiv.textContent = html;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = '❌ ERROR: ' + JSON.stringify(course, null, 2);
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '❌ ERROR: ' + error.message;
+            }
+        }
+
+        async function getMyEnrollments() {
+            if (!token) {
+                alert('Please login first!');
+                return;
+            }
+
+            const resultDiv = document.getElementById('enrollmentsResult');
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Loading enrollments...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/enrollments/my-enrollments`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const enrollments = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    let html = `✅ MY ENROLLMENTS (${enrollments.length}):\n\n`;
+                    enrollments.forEach((enrollment, index) => {
+                        html += `${index + 1}. ${enrollment.course_title}\n`;
+                        html += `   Enrolled: ${new Date(enrollment.enrolled_at).toLocaleDateString()}\n`;
+                        html += `   Progress: ${enrollment.progress}%\n\n`;
+                    });
+                    resultDiv.textContent = html;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = '❌ ERROR: ' + JSON.stringify(enrollments, null, 2);
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '❌ ERROR: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

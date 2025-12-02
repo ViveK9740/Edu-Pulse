@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor Dashboard - EDU-PULSE</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+    <!-- Dashboard Navigation -->
+    <nav class="dashboard-nav">
+        <div class="container">
+            <div class="nav-brand">
+                <h1>🎓 EDU-PULSE</h1>
+            </div>
+            <div class="nav-user">
+                <span id="userName">Instructor</span>
+                <button class="btn-secondary btn-small" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <nav class="sidebar-nav">
+                <a href="#" class="sidebar-link active" data-section="overview">
+                    <span class="icon">📊</span> Overview
+                </a>
+                <a href="#" class="sidebar-link" data-section="courses">
+                    <span class="icon">📚</span> My Courses
+                </a>
+                <a href="#" class="sidebar-link" data-section="create">
+                    <span class="icon">➕</span> Create Course
+                </a>
+                <a href="#" class="sidebar-link" data-section="students">
+                    <span class="icon">👥</span> Students
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Overview Section -->
+            <section id="overview" class="dashboard-section active">
+                <div class="section-header">
+                    <h2>Dashboard Overview</h2>
+                </div>
+
+                <div class="progress-overview">
+                    <div class="stat-card">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-info">
+                            <h3 id="totalCourses">0</h3>
+                            <p>Total Courses</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <h3 id="totalStudents">0</h3>
+                            <p>Total Students</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-info">
+                            <h3 id="avgRating">0</h3>
+                            <p>Total Materials</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-enrollments">
+                    <h3>Recent Enrollments</h3>
+                    <div id="recentEnrollments" class="enrollments-list">
+                        <!-- Recent enrollments will be loaded here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- My Courses Section -->
+            <section id="courses" class="dashboard-section">
+                <div class="section-header">
+                    <h2>My Courses</h2>
+                    <button class="btn-primary" onclick="showSection('create')">Create New Course</button>
+                </div>
+
+                <div id="instructorCoursesGrid" class="courses-grid">
+                    <!-- Instructor's courses will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Create Course Section -->
+            <section id="create" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Create New Course</h2>
+                </div>
+
+                <form id="createCourseForm" class="course-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="courseTitle">Course Title *</label>
+                            <input type="text" id="courseTitle" name="title" required placeholder="e.g., Introduction to Python">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="courseCategory">Category *</label>
+                            <select id="courseCategory" name="category" required>
+                                <option value="">Select Category</option>
+                                <option value="programming">Programming</option>
+                                <option value="design">Design</option>
+                                <option value="business">Business</option>
+                                <option value="marketing">Marketing</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="courseDescription">Description *</label>
+                        <textarea id="courseDescription" name="description" rows="4" required placeholder="Describe what students will learn..."></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="courseDuration">Duration (hours)</label>
+                            <input type="number" id="courseDuration" name="duration" min="1" placeholder="e.g., 40">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="courseLevel">Level *</label>
+                            <select id="courseLevel" name="level" required>
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="advanced">Advanced</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="courseMaterials">Course Materials (PDF, videos, etc.)</label>
+                        <input type="file" id="courseMaterials" name="materials" multiple accept=".pdf,.doc,.docx,.mp4,.mp3">
+                        <small>You can upload multiple files (Max 50MB each)</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Create Course</button>
+                        <button type="button" class="btn-outline" onclick="document.getElementById('createCourseForm').reset()">Reset</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Students Section -->
+            <section id="students" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Enrolled Students</h2>
+                </div>
+
+                <div class="students-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th>Course</th>
+                                <th>Enrolled Date</th>
+                                <th>Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody">
+                            <!-- Students data will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script src="../js/courses.js"></script>
+    <script src="../js/quiz.js"></script>
+    <script src="../js/instructor.js"></script>
+</body>
+</html>
